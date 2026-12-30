@@ -849,10 +849,13 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   }
   .app-header, .ws-toolbar, .ws-preview-info, #tab-builder, #tab-solver, #tab-saved { display: none !important; }
   .ws-page {
+    display: block !important;
+    position: relative !important;
     margin: 0 !important;
     box-shadow: none !important;
     width: 210mm !important;
     height: 295mm !important;
+    padding: 11mm 11mm 14mm !important;
     overflow: hidden !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
@@ -862,6 +865,30 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   .ws-page:last-of-type {
     page-break-after: auto !important;
     break-after: auto !important;
+  }
+  .ws-pinner {
+    display: block !important;
+    height: auto !important;
+  }
+  .ws-pcols {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  .ws-col {
+    display: table-cell !important;
+    vertical-align: top !important;
+    width: 50% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .ws-pfoot {
+    position: absolute !important;
+    left: 11mm !important;
+    right: 11mm !important;
+    bottom: 7mm !important;
+    margin: 0 !important;
   }
   .ws-q img, .ws-exp-item img {
     filter: none !important;
