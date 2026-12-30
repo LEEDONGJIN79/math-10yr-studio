@@ -654,6 +654,21 @@
           cur.c1.appendChild(el);
         }
       }
+
+      // Safety clamp: if a single question + its gap still exceeds the column,
+      // shrink only its .ws-gap so the question/gap never disappears off the bottom.
+      if (target.scrollHeight > target.clientHeight + 1) {
+        const gEl = el.querySelector('.ws-gap');
+        if (gEl) {
+          const excessPx = target.scrollHeight - target.clientHeight + 4;
+          const curPx = gEl.getBoundingClientRect().height;
+          const safeMm = Math.max(0, Math.floor((curPx - excessPx) / (96 / 25.4)));
+          gEl.style.setProperty('--qgap', `${safeMm}mm`);
+          if (gEl.childNodes[0] && gEl.childNodes[0].nodeType === 3) {
+            gEl.childNodes[0].nodeValue = `풀이 공간 (${safeMm}mm) `;
+          }
+        }
+      }
     }
 
     const total = pages.length;
@@ -764,13 +779,23 @@
         const labelSpan = handle.querySelector('span');
         let latestMm = Math.round(startH / PX_PER_MM);
 
+        const colEl = gapEl.closest('.ws-col');
+        const qEl = gapEl.closest('.ws-q');
+        const colH = colEl ? colEl.clientHeight : 950;
+        const fixedQContentH = qEl ? Math.max(0, qEl.getBoundingClientRect().height - startH) : 120;
+        const maxSafeMm = Math.max(4, Math.min(200, Math.floor((colH - fixedQContentH - 12) / PX_PER_MM)));
+
         const onMove = (ev) => {
           const dy = ev.clientY - startY;
-          const nextMm = Math.max(0, Math.min(180, Math.round((startH + dy) / PX_PER_MM)));
+          const rawMm = Math.round((startH + dy) / PX_PER_MM);
+          const nextMm = Math.max(0, Math.min(maxSafeMm, rawMm));
           latestMm = nextMm;
           gapEl.style.setProperty('--qgap', `${nextMm}mm`);
           gapEl.childNodes[0].nodeValue = `풀이 공간 (${nextMm}mm) `;
-          if (labelSpan) labelSpan.textContent = `↕ ${nextMm}mm`;
+          const willPush = colEl && colEl.scrollHeight > colEl.clientHeight + 1;
+          if (labelSpan) {
+            labelSpan.textContent = willPush ? `↕ ${nextMm}mm (놓으면 다음 단으로 이동)` : `↕ ${nextMm}mm`;
+          }
         };
 
         const onUp = () => {
