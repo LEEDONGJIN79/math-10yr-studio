@@ -890,6 +890,10 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
     bottom: 7mm !important;
     margin: 0 !important;
   }
+  .ws-gap {
+    border-bottom: none !important;
+    color: transparent !important;
+  }
   .ws-q img, .ws-exp-item img {
     filter: none !important;
   }
