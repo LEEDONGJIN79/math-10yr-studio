@@ -1,0 +1,7 @@
+# Raw EBSi PDFs/PNGs are kept locally only (not needed by the web app / GitHub Pages)
+/고1/
+/고2/
+/고3/
+앱_실행.bat
+*.tmp
+.DS_Store

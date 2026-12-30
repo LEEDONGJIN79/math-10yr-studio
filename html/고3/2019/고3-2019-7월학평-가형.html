@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고3 2019 고3 7월 학평(인천) 수학가형 — 문제·정답률·영역·배점</title>
+<style>
+  :root { --primary:#2447C7; --ink:#16181D; --ink2:#525866; --bg:#F5F6F8; --border:#E2E6EF; --wrong:#8A1550; --ok:#0F766E; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Pretendard","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); }
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:10px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .tb-left, .tb-right { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .tb-title { font-size:15px; font-weight:800; color:var(--ink); }
+  .tbtn { padding:6px 11px; border-radius:9px; border:1px solid var(--border); background:#fff; color:var(--ink); font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .tbtn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+  select.tbtn { font-weight:600; }
+  .wrap { max-width:960px; margin:20px auto 60px; padding:0 16px; }
+  .q-card { background:#fff; border:1px solid var(--border); border-radius:16px; margin-bottom:16px; overflow:hidden; box-shadow:0 2px 8px rgba(22,24,29,.04); }
+  .q-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#F9FAFB; border-bottom:1px solid var(--border); }
+  .q-head-left { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .q-no { font-size:15px; font-weight:800; color:var(--primary); margin-right:4px; }
+  .tag { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .tag-pts { background:#EEF2FF; color:var(--primary); }
+  .tag-dom { background:#F3F4F6; color:var(--ink); }
+  .tag-acc { background:#ECFDF5; color:var(--ok); }
+  .tag-wr { background:#FDF2F8; color:var(--wrong); }
+  .d-high { background:#FDF2F8; color:var(--wrong); }
+  .d-mid { background:#EEF2FF; color:var(--primary); }
+  .d-low { background:#ECFDF5; color:var(--ok); }
+  .intent-line { padding:8px 16px; font-size:12.5px; color:var(--ink2); background:#FCFDFF; border-bottom:1px dashed var(--border); }
+  .q-img-wrap { padding:14px 16px; text-align:center; background:#fff; }
+  .q-img { max-width:100%; height:auto; display:block; margin:0 auto; }
+  .btn-exp-toggle { padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer; }
+  .ans-box { display:none; border-top:1px solid var(--border); background:#FAFBFD; padding:14px 16px; }
+  .q-card.show-ans .ans-box { display:block; }
+  .hide-stats .tag-acc, .hide-stats .tag-wr, .hide-stats .d-high, .hide-stats .d-mid, .hide-stats .d-low { display:none; }
+  .ans-top { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .ans-badge { background:var(--primary); color:#fff; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:800; }
+  .ch-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .ch { font-size:12px; font-weight:700; padding:3px 8px; border-radius:7px; background:#fff; border:1px solid var(--border); color:var(--ink2); }
+  .ch.hit { background:#ECFDF5; border-color:#A7F3D0; color:var(--ok); }
+  .e-img { max-width:100%; height:auto; display:block; margin:8px auto; border:1px solid var(--border); border-radius:8px; }
+  .missing { font-size:12.5px; color:#9CA3AF; padding:12px; text-align:center; }
+  @media print { .topbar { display:none !important; } body { background:#fff; } .q-card { break-inside:avoid; box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-left">
+    <a class="tbtn" href="../../index.html">← 전체 목록</a>
+    <span class="tb-title">고3 2019 고3 7월 학평(인천) 수학가형</span>
+    <span id="shown-cnt" style="font-size:12px;color:var(--ink2);font-weight:700;"></span>
+  </div>
+  <div class="tb-right">
+    <select id="f-pts" class="tbtn" onchange="applyFilter()">
+      <option value="">전체 배점</option>
+      <option value="2">2점</option>
+      <option value="3">3점</option>
+      <option value="4">4점</option>
+    </select>
+    <select id="f-dom" class="tbtn" onchange="applyFilter()">
+      <option value="">전체 영역</option>
+      <option value="경우의 수·순열·조합">경우의 수·순열·조합</option><option value="기타·융합">기타·융합</option><option value="미분">미분</option><option value="벡터·공간도형">벡터·공간도형</option><option value="삼각함수">삼각함수</option><option value="이차곡선">이차곡선</option><option value="적분">적분</option><option value="지수·로그">지수·로그</option><option value="통계">통계</option><option value="확률">확률</option>
+    </select>
+    <select id="f-sort" class="tbtn" onchange="applySort()">
+      <option value="q">정렬: 번호순</option>
+      <option value="acc">정렬: 정답률 낮은순</option>
+      <option value="pts">정렬: 배점 높은순</option>
+    </select>
+    <button class="tbtn" onclick="toggleStats()">정답률 숨기기/보기</button>
+    <button class="tbtn primary" onclick="toggleAll()">전체 정답·해설</button>
+    <a class="tbtn" href="../../고3/2019/고3-2019-7월학평-가형-문제.pdf" target="_blank">문제PDF</a>
+    <a class="tbtn" href="../../고3/2019/고3-2019-7월학평-가형-해설.pdf" target="_blank">해설PDF</a>
+    <button class="tbtn" onclick="window.print()">인쇄</button>
+  </div>
+</div>
+<div class="wrap" id="list">
+<article class="q-card" data-q="1" data-pts="2" data-domain="벡터·공간도형" data-acc="93.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">1번</span>
+      <span class="tag tag-pts">2점</span>
+      <span class="tag tag-dom">벡터·공간도형</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 93.0%</span>
+      <span class="tag tag-wr">오답률 7.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 평면벡터 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q01.png" alt="1번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 2%</span><span class="ch">③ 2%</span><span class="ch">④ 1%</span><span class="ch hit">⑤ 93%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e01_0.png" alt="1번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="2" data-pts="2" data-domain="지수·로그" data-acc="90.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">2번</span>
+      <span class="tag tag-pts">2점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 90.0%</span>
+      <span class="tag tag-wr">오답률 10.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수함수의 극한 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q02.png" alt="2번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 3%</span><span class="ch hit">③ 90%</span><span class="ch">④ 1%</span><span class="ch">⑤ 3%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e02_0.png" alt="2번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="3" data-pts="2" data-domain="벡터·공간도형" data-acc="92.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">3번</span>
+      <span class="tag tag-pts">2점</span>
+      <span class="tag tag-dom">벡터·공간도형</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 92.0%</span>
+      <span class="tag tag-wr">오답률 8.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 공간좌표의 외분점 계산하기 선분 AB 를 로 외분하는 점의 좌표는</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q03.png" alt="3번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 2%</span><span class="ch hit">② 92%</span><span class="ch">③ 2%</span><span class="ch">④ 2%</span><span class="ch">⑤ 1%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e03_0.png" alt="3번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="4" data-pts="3" data-domain="기타·융합" data-acc="87.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">4번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">기타·융합</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 87.0%</span>
+      <span class="tag tag-wr">오답률 13.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 사건의 독립 이해하기 두 사건 , 가 서로 독립이므로</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q04.png" alt="4번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 5%</span><span class="ch hit">② 87%</span><span class="ch">③ 3%</span><span class="ch">④ 3%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e04_0.png" alt="4번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="5" data-pts="3" data-domain="지수·로그" data-acc="89.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">5번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 89.0%</span>
+      <span class="tag tag-wr">오답률 11.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 로그함수를 활용하여 부등식</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q05.png" alt="5번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 89%</span><span class="ch">② 2%</span><span class="ch">③ 2%</span><span class="ch">④ 6%</span><span class="ch">⑤ 1%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e05_0.png" alt="5번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="6" data-pts="3" data-domain="확률" data-acc="88.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">6번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">확률</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 88.0%</span>
+      <span class="tag tag-wr">오답률 12.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 여사건의 확률 이해하기 주사위를 번 던져서 나온 다섯 눈의 수의 곱이 짝수인 사건을 라 하면, 주사위를 번 던져서 나온 다섯 눈의 수의 곱이 홀수인 사건은</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q06.png" alt="6번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 2%</span><span class="ch">② 3%</span><span class="ch">③ 3%</span><span class="ch">④ 3%</span><span class="ch hit">⑤ 88%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e06_0.png" alt="6번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="7" data-pts="3" data-domain="이차곡선" data-acc="90.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">7번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">이차곡선</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 90.0%</span>
+      <span class="tag tag-wr">오답률 10.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 타원의 성질 이해하기 장축의 길이를 , 단축의 길이를 라 하면 타원의 정의에 의하여  AF AF′,  BF BF′ 이므로 에서 </div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q07.png" alt="7번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 3%</span><span class="ch">③ 2%</span><span class="ch">④ 2%</span><span class="ch hit">⑤ 90%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e07_0.png" alt="7번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e07_1.png" alt="7번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="8" data-pts="3" data-domain="기타·융합" data-acc="87.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">8번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">기타·융합</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 87.0%</span>
+      <span class="tag tag-wr">오답률 13.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q08.png" alt="8번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 3%</span><span class="ch">③ 3%</span><span class="ch hit">④ 87%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><div class="missing">별도 해설 PDF가 없는 회차입니다(짝수형 등).</div></div>
+  </div>
+</article>
+<article class="q-card" data-q="9" data-pts="3" data-domain="미분" data-acc="89.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">9번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">미분</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 89.0%</span>
+      <span class="tag tag-wr">오답률 11.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 역함수의 미분법 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q09.png" alt="9번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 4%</span><span class="ch hit">③ 89%</span><span class="ch">④ 2%</span><span class="ch">⑤ 1%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e09_0.png" alt="9번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="10" data-pts="3" data-domain="적분" data-acc="89.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">10번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">적분</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 89.0%</span>
+      <span class="tag tag-wr">오답률 11.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 정적분으로 나타내어진 함수</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q10.png" alt="10번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch hit">② 89%</span><span class="ch">③ 3%</span><span class="ch">④ 3%</span><span class="ch">⑤ 1%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e10_0.png" alt="10번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="11" data-pts="3" data-domain="지수·로그" data-acc="80.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">11번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 80.0%</span>
+      <span class="tag tag-wr">오답률 20.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수함수와 로그함수의 그래프</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q11.png" alt="11번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 6%</span><span class="ch">② 5%</span><span class="ch hit">③ 80%</span><span class="ch">④ 5%</span><span class="ch">⑤ 5%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e11_0.png" alt="11번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="12" data-pts="3" data-domain="미분" data-acc="89.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">12번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">미분</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 89.0%</span>
+      <span class="tag tag-wr">오답률 11.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 합성함수의 미분법 이해하기 조건 (나)에서 , ′</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q12.png" alt="12번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 3%</span><span class="ch hit">③ 89%</span><span class="ch">④ 3%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e12_0.png" alt="12번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="13" data-pts="3" data-domain="확률" data-acc="79.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">13번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">확률</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 79.0%</span>
+      <span class="tag tag-wr">오답률 21.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 조건부 확률을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q13.png" alt="13번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 6%</span><span class="ch">② 5%</span><span class="ch">③ 5%</span><span class="ch">④ 6%</span><span class="ch hit">⑤ 79%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e13_0.png" alt="13번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e13_1.png" alt="13번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="14" data-pts="4" data-domain="적분" data-acc="85.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">14번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">적분</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 85.0%</span>
+      <span class="tag tag-wr">오답률 15.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 정적분과 곡선의 넓이 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q14.png" alt="14번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 4%</span><span class="ch">② 4%</span><span class="ch">③ 5%</span><span class="ch hit">④ 85%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e14_0.png" alt="14번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="15" data-pts="4" data-domain="삼각함수" data-acc="78.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">15번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 78.0%</span>
+      <span class="tag tag-wr">오답률 22.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 삼각함수의 덧셈정리를 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q15.png" alt="15번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 7%</span><span class="ch">② 6%</span><span class="ch">③ 5%</span><span class="ch hit">④ 78%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e15_0.png" alt="15번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="16" data-pts="4" data-domain="통계" data-acc="75.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">16번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">통계</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 75.0%</span>
+      <span class="tag tag-wr">오답률 25.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 정규분포의 성질을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q16.png" alt="16번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 75%</span><span class="ch">② 5%</span><span class="ch">③ 12%</span><span class="ch">④ 5%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e16_0.png" alt="16번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="17" data-pts="4" data-domain="기타·융합" data-acc="70.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">17번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">기타·융합</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 70.0%</span>
+      <span class="tag tag-wr">오답률 30.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 도형의 성질을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q17.png" alt="17번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 9%</span><span class="ch hit">② 70%</span><span class="ch">③ 7%</span><span class="ch">④ 11%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e17_0.png" alt="17번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e17_1.png" alt="17번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="18" data-pts="4" data-domain="확률" data-acc="73.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">18번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">확률</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 73.0%</span>
+      <span class="tag tag-wr">오답률 27.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 확률변수의 평균을 구하는 과정</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q18.png" alt="18번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 73%</span><span class="ch">② 8%</span><span class="ch">③ 8%</span><span class="ch">④ 8%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e18_0.png" alt="18번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e18_1.png" alt="18번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="19" data-pts="4" data-domain="벡터·공간도형" data-acc="69.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">19번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">벡터·공간도형</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 69.0%</span>
+      <span class="tag tag-wr">오답률 31.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 정사영을 활용하여 문제해결하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q19.png" alt="19번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 9%</span><span class="ch">② 12%</span><span class="ch">③ 6%</span><span class="ch hit">④ 69%</span><span class="ch">⑤ 5%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e19_0.png" alt="19번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="20" data-pts="4" data-domain="적분" data-acc="67.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">20번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">적분</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 67.0%</span>
+      <span class="tag tag-wr">오답률 33.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 정적분을 활용하여 함수 추론하기 ㄱ. </div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q20.png" alt="20번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 5%</span><span class="ch">② 4%</span><span class="ch">③ 16%</span><span class="ch">④ 7%</span><span class="ch hit">⑤ 67%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e20_0.png" alt="20번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e20_1.png" alt="20번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="21" data-pts="4" data-domain="삼각함수" data-acc="51.0" data-diff="중상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">21번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-high">난이도 중상</span>
+      <span class="tag tag-acc">정답률 51.0%</span>
+      <span class="tag tag-wr">오답률 49.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 미분법을 활용하여 문제해결하기 점 P 를 P라 하면 sin</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q21.png" alt="21번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 17%</span><span class="ch hit">② 51%</span><span class="ch">③ 8%</span><span class="ch">④ 17%</span><span class="ch">⑤ 7%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e21_0.png" alt="21번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="22" data-pts="3" data-domain="경우의 수·순열·조합" data-acc="90.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">22번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">경우의 수·순열·조합</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 90.0%</span>
+      <span class="tag tag-wr">오답률 10.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 순열과 조합 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q22.png" alt="22번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 200</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e22_0.png" alt="22번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="23" data-pts="3" data-domain="삼각함수" data-acc="88.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">23번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 88.0%</span>
+      <span class="tag tag-wr">오답률 12.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 삼각함수 사이의 관계 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q23.png" alt="23번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 99</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e23_0.png" alt="23번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="24" data-pts="3" data-domain="확률" data-acc="78.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">24번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">확률</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 78.0%</span>
+      <span class="tag tag-wr">오답률 22.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 이항분포의 평균과 분산 이해하기 확률변수 는 이항분포 B를 따르므로</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q24.png" alt="24번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 64</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e24_0.png" alt="24번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="25" data-pts="3" data-domain="기타·융합" data-acc="82.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">25번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">기타·융합</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 82.0%</span>
+      <span class="tag tag-wr">오답률 18.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 평면운동의 속도 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q25.png" alt="25번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 8</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e25_0.png" alt="25번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e25_1.png" alt="25번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="26" data-pts="4" data-domain="적분" data-acc="57.0" data-diff="중상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">26번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">적분</span>
+      <span class="tag d-high">난이도 중상</span>
+      <span class="tag tag-acc">정답률 57.0%</span>
+      <span class="tag tag-wr">오답률 43.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 부분적분법을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q26.png" alt="26번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 72</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e26_0.png" alt="26번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="27" data-pts="4" data-domain="경우의 수·순열·조합" data-acc="50.0" data-diff="중상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">27번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">경우의 수·순열·조합</span>
+      <span class="tag d-high">난이도 중상</span>
+      <span class="tag tag-acc">정답률 50.0%</span>
+      <span class="tag tag-wr">오답률 50.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 중복조합을 활용하여 문제해결하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q27.png" alt="27번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 120</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e27_0.png" alt="27번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="28" data-pts="4" data-domain="이차곡선" data-acc="64.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">28번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">이차곡선</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 64.0%</span>
+      <span class="tag tag-wr">오답률 36.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 쌍곡선의 성질을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q28.png" alt="28번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 18</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e28_0.png" alt="28번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="29" data-pts="4" data-domain="벡터·공간도형" data-acc="14.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">29번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">벡터·공간도형</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 14.0%</span>
+      <span class="tag tag-wr">오답률 86.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 평면벡터의 내적을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q29.png" alt="29번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 60</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e29_0.png" alt="29번 해설" loading="lazy"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e29_1.png" alt="29번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="30" data-pts="4" data-domain="미분" data-acc="4.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">30번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">미분</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 4.0%</span>
+      <span class="tag tag-wr">오답률 96.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 미분법을 활용하여 함수</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고3/2019/고3-2019-7월학평-가형_q30.png" alt="30번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 95</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고3/2019/고3-2019-7월학평-가형_e30_0.png" alt="30번 해설" loading="lazy"></div>
+  </div>
+</article></div>
+<script>
+let allShown = false;
+function toggleOne(btn) { btn.closest('.q-card').classList.toggle('show-ans'); }
+function toggleAll() {
+  allShown = !allShown;
+  document.querySelectorAll('.q-card').forEach(c => c.classList.toggle('show-ans', allShown));
+}
+function toggleStats() { document.body.classList.toggle('hide-stats'); }
+function applyFilter() {
+  const p = document.getElementById('f-pts').value;
+  const d = document.getElementById('f-dom').value;
+  let shown = 0;
+  document.querySelectorAll('.q-card').forEach(c => {
+    const ok = (!p || c.dataset.pts === p) && (!d || c.dataset.domain === d);
+    c.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  document.getElementById('shown-cnt').textContent = shown + '문항';
+}
+function applySort() {
+  const mode = document.getElementById('f-sort').value;
+  const wrap = document.getElementById('list');
+  const cards = Array.from(wrap.querySelectorAll('.q-card'));
+  cards.sort((a, b) => {
+    if (mode === 'acc') return Number(a.dataset.acc) - Number(b.dataset.acc);
+    if (mode === 'pts') return Number(b.dataset.pts || 0) - Number(a.dataset.pts || 0);
+    return Number(a.dataset.q) - Number(b.dataset.q);
+  });
+  cards.forEach(c => wrap.appendChild(c));
+}
+applyFilter();
+</script>
+</body>
+</html>

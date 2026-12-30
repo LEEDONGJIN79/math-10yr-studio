@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고2 2020 고2 9월 학평(인천) 수학 — 문제·정답률·영역·배점</title>
+<style>
+  :root { --primary:#2447C7; --ink:#16181D; --ink2:#525866; --bg:#F5F6F8; --border:#E2E6EF; --wrong:#8A1550; --ok:#0F766E; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Pretendard","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); }
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:10px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .tb-left, .tb-right { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .tb-title { font-size:15px; font-weight:800; color:var(--ink); }
+  .tbtn { padding:6px 11px; border-radius:9px; border:1px solid var(--border); background:#fff; color:var(--ink); font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .tbtn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+  select.tbtn { font-weight:600; }
+  .wrap { max-width:960px; margin:20px auto 60px; padding:0 16px; }
+  .q-card { background:#fff; border:1px solid var(--border); border-radius:16px; margin-bottom:16px; overflow:hidden; box-shadow:0 2px 8px rgba(22,24,29,.04); }
+  .q-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#F9FAFB; border-bottom:1px solid var(--border); }
+  .q-head-left { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .q-no { font-size:15px; font-weight:800; color:var(--primary); margin-right:4px; }
+  .tag { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .tag-pts { background:#EEF2FF; color:var(--primary); }
+  .tag-dom { background:#F3F4F6; color:var(--ink); }
+  .tag-acc { background:#ECFDF5; color:var(--ok); }
+  .tag-wr { background:#FDF2F8; color:var(--wrong); }
+  .d-high { background:#FDF2F8; color:var(--wrong); }
+  .d-mid { background:#EEF2FF; color:var(--primary); }
+  .d-low { background:#ECFDF5; color:var(--ok); }
+  .intent-line { padding:8px 16px; font-size:12.5px; color:var(--ink2); background:#FCFDFF; border-bottom:1px dashed var(--border); }
+  .q-img-wrap { padding:14px 16px; text-align:center; background:#fff; }
+  .q-img { max-width:100%; height:auto; display:block; margin:0 auto; }
+  .btn-exp-toggle { padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer; }
+  .ans-box { display:none; border-top:1px solid var(--border); background:#FAFBFD; padding:14px 16px; }
+  .q-card.show-ans .ans-box { display:block; }
+  .hide-stats .tag-acc, .hide-stats .tag-wr, .hide-stats .d-high, .hide-stats .d-mid, .hide-stats .d-low { display:none; }
+  .ans-top { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .ans-badge { background:var(--primary); color:#fff; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:800; }
+  .ch-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .ch { font-size:12px; font-weight:700; padding:3px 8px; border-radius:7px; background:#fff; border:1px solid var(--border); color:var(--ink2); }
+  .ch.hit { background:#ECFDF5; border-color:#A7F3D0; color:var(--ok); }
+  .e-img { max-width:100%; height:auto; display:block; margin:8px auto; border:1px solid var(--border); border-radius:8px; }
+  .missing { font-size:12.5px; color:#9CA3AF; padding:12px; text-align:center; }
+  @media print { .topbar { display:none !important; } body { background:#fff; } .q-card { break-inside:avoid; box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-left">
+    <a class="tbtn" href="../../index.html">← 전체 목록</a>
+    <span class="tb-title">고2 2020 고2 9월 학평(인천) 수학</span>
+    <span id="shown-cnt" style="font-size:12px;color:var(--ink2);font-weight:700;"></span>
+  </div>
+  <div class="tb-right">
+    <select id="f-pts" class="tbtn" onchange="applyFilter()">
+      <option value="">전체 배점</option>
+      <option value="2">2점</option>
+      <option value="3">3점</option>
+      <option value="4">4점</option>
+    </select>
+    <select id="f-dom" class="tbtn" onchange="applyFilter()">
+      <option value="">전체 영역</option>
+      <option value="삼각함수">삼각함수</option><option value="수열">수열</option><option value="지수·로그">지수·로그</option><option value="함수의 극한·연속">함수의 극한·연속</option>
+    </select>
+    <select id="f-sort" class="tbtn" onchange="applySort()">
+      <option value="q">정렬: 번호순</option>
+      <option value="acc">정렬: 정답률 낮은순</option>
+      <option value="pts">정렬: 배점 높은순</option>
+    </select>
+    <button class="tbtn" onclick="toggleStats()">정답률 숨기기/보기</button>
+    <button class="tbtn primary" onclick="toggleAll()">전체 정답·해설</button>
+    <a class="tbtn" href="../../고2/2020/고2-2020-9월학평-문제.pdf" target="_blank">문제PDF</a>
+    <a class="tbtn" href="../../고2/2020/고2-2020-9월학평-해설.pdf" target="_blank">해설PDF</a>
+    <button class="tbtn" onclick="window.print()">인쇄</button>
+  </div>
+</div>
+<div class="wrap" id="list">
+<article class="q-card" data-q="1" data-pts="2" data-domain="지수·로그" data-acc="87.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">1번</span>
+      <span class="tag tag-pts">2점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 87.0%</span>
+      <span class="tag tag-wr">오답률 13.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 로그 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q01.png" alt="1번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch hit">② 87%</span><span class="ch">③ 2%</span><span class="ch">④ 6%</span><span class="ch">⑤ 1%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e01_0.png" alt="1번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="2" data-pts="2" data-domain="함수의 극한·연속" data-acc="94.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">2번</span>
+      <span class="tag tag-pts">2점</span>
+      <span class="tag tag-dom">함수의 극한·연속</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 94.0%</span>
+      <span class="tag tag-wr">오답률 6.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 함수의 극한 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q02.png" alt="2번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 94%</span><span class="ch">② 2%</span><span class="ch">③ 1%</span><span class="ch">④ 1%</span><span class="ch">⑤ 1%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e02_0.png" alt="2번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="3" data-pts="2" data-domain="지수·로그" data-acc="92.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">3번</span>
+      <span class="tag tag-pts">2점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 92.0%</span>
+      <span class="tag tag-wr">오답률 8.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 거듭제곱근 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q03.png" alt="3번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 92%</span><span class="ch">② 2%</span><span class="ch">③ 2%</span><span class="ch">④ 2%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e03_0.png" alt="3번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="4" data-pts="3" data-domain="삼각함수" data-acc="78.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">4번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 78.0%</span>
+      <span class="tag tag-wr">오답률 22.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 삼각함수의 뜻과 그래프 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q04.png" alt="4번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 7%</span><span class="ch hit">② 78%</span><span class="ch">③ 2%</span><span class="ch">④ 9%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e04_0.png" alt="4번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="5" data-pts="3" data-domain="함수의 극한·연속" data-acc="85.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">5번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">함수의 극한·연속</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 85.0%</span>
+      <span class="tag tag-wr">오답률 15.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 함수의 극한 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q05.png" alt="5번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 6%</span><span class="ch">③ 4%</span><span class="ch">④ 2%</span><span class="ch hit">⑤ 85%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e05_0.png" alt="5번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="6" data-pts="3" data-domain="삼각함수" data-acc="84.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">6번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 84.0%</span>
+      <span class="tag tag-wr">오답률 16.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 부채꼴의 넓이 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q06.png" alt="6번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 7%</span><span class="ch">② 2%</span><span class="ch">③ 4%</span><span class="ch">④ 3%</span><span class="ch hit">⑤ 84%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e06_0.png" alt="6번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="7" data-pts="3" data-domain="수열" data-acc="90.0" data-diff="하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">7번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-low">난이도 하</span>
+      <span class="tag tag-acc">정답률 90.0%</span>
+      <span class="tag tag-wr">오답률 10.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 수열의 귀납적 정의 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q07.png" alt="7번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 90%</span><span class="ch">② 3%</span><span class="ch">③ 3%</span><span class="ch">④ 3%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e07_0.png" alt="7번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="8" data-pts="3" data-domain="지수·로그" data-acc="79.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">8번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 79.0%</span>
+      <span class="tag tag-wr">오답률 21.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 로그의 뜻과 성질 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q08.png" alt="8번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 13%</span><span class="ch">② 3%</span><span class="ch">③ 3%</span><span class="ch hit">④ 79%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e08_0.png" alt="8번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="9" data-pts="3" data-domain="수열" data-acc="83.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">9번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 83.0%</span>
+      <span class="tag tag-wr">오답률 17.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 등비수열 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q09.png" alt="9번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 5%</span><span class="ch">③ 6%</span><span class="ch hit">④ 83%</span><span class="ch">⑤ 2%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e09_0.png" alt="9번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="10" data-pts="3" data-domain="삼각함수" data-acc="67.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">10번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 67.0%</span>
+      <span class="tag tag-wr">오답률 33.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 사인법칙과 코사인법칙 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q10.png" alt="10번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 6%</span><span class="ch hit">② 67%</span><span class="ch">③ 6%</span><span class="ch">④ 12%</span><span class="ch">⑤ 9%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e10_0.png" alt="10번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e10_1.png" alt="10번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="11" data-pts="3" data-domain="수열" data-acc="63.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">11번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 63.0%</span>
+      <span class="tag tag-wr">오답률 37.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 등비수열의 합 이해하기 등비수열 의 공비를  이라 하면</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q11.png" alt="11번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 6%</span><span class="ch hit">② 63%</span><span class="ch">③ 15%</span><span class="ch">④ 12%</span><span class="ch">⑤ 4%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e11_0.png" alt="11번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="12" data-pts="3" data-domain="삼각함수" data-acc="68.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">12번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 68.0%</span>
+      <span class="tag tag-wr">오답률 32.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 삼각함수의 성질을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q12.png" alt="12번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 1</span>
+      <div class="ch-row"><span class="ch hit">① 68%</span><span class="ch">② 5%</span><span class="ch">③ 12%</span><span class="ch">④ 6%</span><span class="ch">⑤ 8%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e12_0.png" alt="12번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="13" data-pts="3" data-domain="수열" data-acc="67.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">13번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 67.0%</span>
+      <span class="tag tag-wr">오답률 33.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 여러 가지 수열의 합 이해하기 원의 중심 과 직선   사이의 거리는 원 의 반지름의 길이인 과 같으므로   </div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q13.png" alt="13번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 4%</span><span class="ch">② 10%</span><span class="ch hit">③ 67%</span><span class="ch">④ 11%</span><span class="ch">⑤ 8%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e13_0.png" alt="13번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="14" data-pts="4" data-domain="삼각함수" data-acc="55.0" data-diff="중상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">14번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-high">난이도 중상</span>
+      <span class="tag tag-acc">정답률 55.0%</span>
+      <span class="tag tag-wr">오답률 45.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 삼각함수의 그래프 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q14.png" alt="14번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 8%</span><span class="ch">② 9%</span><span class="ch">③ 17%</span><span class="ch">④ 11%</span><span class="ch hit">⑤ 55%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e14_0.png" alt="14번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e14_1.png" alt="14번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="15" data-pts="4" data-domain="지수·로그" data-acc="63.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">15번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 63.0%</span>
+      <span class="tag tag-wr">오답률 37.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 로그함수의 그래프 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q15.png" alt="15번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 8%</span><span class="ch">② 7%</span><span class="ch">③ 14%</span><span class="ch hit">④ 63%</span><span class="ch">⑤ 8%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e15_0.png" alt="15번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="16" data-pts="4" data-domain="삼각함수" data-acc="68.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">16번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 68.0%</span>
+      <span class="tag tag-wr">오답률 32.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 코사인법칙을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q16.png" alt="16번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      <div class="ch-row"><span class="ch">① 5%</span><span class="ch">② 7%</span><span class="ch">③ 14%</span><span class="ch hit">④ 68%</span><span class="ch">⑤ 6%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e16_0.png" alt="16번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="17" data-pts="4" data-domain="수열" data-acc="43.0" data-diff="상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">17번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-high">난이도 상</span>
+      <span class="tag tag-acc">정답률 43.0%</span>
+      <span class="tag tag-wr">오답률 57.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 등차수열의 성질을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q17.png" alt="17번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 9%</span><span class="ch">② 13%</span><span class="ch">③ 21%</span><span class="ch">④ 14%</span><span class="ch hit">⑤ 43%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e17_0.png" alt="17번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e17_1.png" alt="17번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="18" data-pts="4" data-domain="지수·로그" data-acc="60.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">18번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 60.0%</span>
+      <span class="tag tag-wr">오답률 40.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수함수의 성질을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q18.png" alt="18번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 5</span>
+      <div class="ch-row"><span class="ch">① 3%</span><span class="ch">② 5%</span><span class="ch">③ 22%</span><span class="ch">④ 10%</span><span class="ch hit">⑤ 60%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e18_0.png" alt="18번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="19" data-pts="4" data-domain="지수·로그" data-acc="49.0" data-diff="상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">19번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-high">난이도 상</span>
+      <span class="tag tag-acc">정답률 49.0%</span>
+      <span class="tag tag-wr">오답률 51.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 로그의 성질을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q19.png" alt="19번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 9%</span><span class="ch">② 18%</span><span class="ch hit">③ 49%</span><span class="ch">④ 15%</span><span class="ch">⑤ 9%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e19_0.png" alt="19번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e19_1.png" alt="19번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="20" data-pts="4" data-domain="수열" data-acc="49.0" data-diff="상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">20번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-high">난이도 상</span>
+      <span class="tag tag-acc">정답률 49.0%</span>
+      <span class="tag tag-wr">오답률 51.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 수학적 귀납법을 활용하여 추론하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q20.png" alt="20번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 3</span>
+      <div class="ch-row"><span class="ch">① 13%</span><span class="ch">② 12%</span><span class="ch hit">③ 49%</span><span class="ch">④ 17%</span><span class="ch">⑤ 9%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e20_0.png" alt="20번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="21" data-pts="4" data-domain="지수·로그" data-acc="27.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">21번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 27.0%</span>
+      <span class="tag tag-wr">오답률 73.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 로그함수의 성질을 활용하여</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q21.png" alt="21번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 2</span>
+      <div class="ch-row"><span class="ch">① 12%</span><span class="ch hit">② 27%</span><span class="ch">③ 29%</span><span class="ch">④ 20%</span><span class="ch">⑤ 13%</span></div>
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e21_0.png" alt="21번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e21_1.png" alt="21번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e21_2.png" alt="21번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="22" data-pts="3" data-domain="지수·로그" data-acc="89.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">22번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 89.0%</span>
+      <span class="tag tag-wr">오답률 11.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수 계산하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q22.png" alt="22번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 9</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e22_0.png" alt="22번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="23" data-pts="3" data-domain="수열" data-acc="89.0" data-diff="중하">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">23번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-low">난이도 중하</span>
+      <span class="tag tag-acc">정답률 89.0%</span>
+      <span class="tag tag-wr">오답률 11.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 등차수열 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q23.png" alt="23번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 24</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e23_0.png" alt="23번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="24" data-pts="3" data-domain="수열" data-acc="69.0" data-diff="중">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">24번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">수열</span>
+      <span class="tag d-mid">난이도 중</span>
+      <span class="tag tag-acc">정답률 69.0%</span>
+      <span class="tag tag-wr">오답률 31.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 의 성질을 활용하여 수열의 합</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q24.png" alt="24번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 18</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e24_0.png" alt="24번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="25" data-pts="3" data-domain="삼각함수" data-acc="54.0" data-diff="중상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">25번</span>
+      <span class="tag tag-pts">3점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-high">난이도 중상</span>
+      <span class="tag tag-acc">정답률 54.0%</span>
+      <span class="tag tag-wr">오답률 46.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 삼각함수 사이의 관계 이해하기</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q25.png" alt="25번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 4</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e25_0.png" alt="25번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="26" data-pts="4" data-domain="지수·로그" data-acc="56.0" data-diff="중상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">26번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-high">난이도 중상</span>
+      <span class="tag tag-acc">정답률 56.0%</span>
+      <span class="tag tag-wr">오답률 44.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수함수의 성질을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q26.png" alt="26번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 47</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e26_0.png" alt="26번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="27" data-pts="4" data-domain="삼각함수" data-acc="26.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">27번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">삼각함수</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 26.0%</span>
+      <span class="tag tag-wr">오답률 74.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 코사인법칙을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q27.png" alt="27번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 20</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e27_0.png" alt="27번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e27_1.png" alt="27번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="28" data-pts="4" data-domain="지수·로그" data-acc="24.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">28번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 24.0%</span>
+      <span class="tag tag-wr">오답률 76.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수함수의 성질을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q28.png" alt="28번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 12</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e28_0.png" alt="28번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="29" data-pts="4" data-domain="지수·로그" data-acc="12.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">29번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">지수·로그</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 12.0%</span>
+      <span class="tag tag-wr">오답률 88.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 지수함수와 로그함수의 성질을</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q29.png" alt="29번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 50</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e29_0.png" alt="29번 해설" loading="lazy"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e29_1.png" alt="29번 해설" loading="lazy"></div>
+  </div>
+</article>
+<article class="q-card" data-q="30" data-pts="4" data-domain="함수의 극한·연속" data-acc="4.0" data-diff="최상">
+  <div class="q-head">
+    <div class="q-head-left">
+      <span class="q-no">30번</span>
+      <span class="tag tag-pts">4점</span>
+      <span class="tag tag-dom">함수의 극한·연속</span>
+      <span class="tag d-high">난이도 최상</span>
+      <span class="tag tag-acc">정답률 4.0%</span>
+      <span class="tag tag-wr">오답률 96.0%</span>
+    </div>
+    <button class="btn-exp-toggle" onclick="toggleOne(this)">정답·해설 보기</button>
+  </div>
+  <div class="intent-line"><b>[출제의도]</b> 함수의 극한을 활용하여 문제</div>
+  <div class="q-img-wrap"><img class="q-img" src="../../media/고2/2020/고2-2020-9월학평_q30.png" alt="30번 문제" loading="lazy"></div>
+  <div class="ans-box">
+    <div class="ans-top">
+      <span class="ans-badge">정답 141</span>
+      
+    </div>
+    <div class="exp-wrap"><img class="e-img" src="../../media/고2/2020/고2-2020-9월학평_e30_0.png" alt="30번 해설" loading="lazy"></div>
+  </div>
+</article></div>
+<script>
+let allShown = false;
+function toggleOne(btn) { btn.closest('.q-card').classList.toggle('show-ans'); }
+function toggleAll() {
+  allShown = !allShown;
+  document.querySelectorAll('.q-card').forEach(c => c.classList.toggle('show-ans', allShown));
+}
+function toggleStats() { document.body.classList.toggle('hide-stats'); }
+function applyFilter() {
+  const p = document.getElementById('f-pts').value;
+  const d = document.getElementById('f-dom').value;
+  let shown = 0;
+  document.querySelectorAll('.q-card').forEach(c => {
+    const ok = (!p || c.dataset.pts === p) && (!d || c.dataset.domain === d);
+    c.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  document.getElementById('shown-cnt').textContent = shown + '문항';
+}
+function applySort() {
+  const mode = document.getElementById('f-sort').value;
+  const wrap = document.getElementById('list');
+  const cards = Array.from(wrap.querySelectorAll('.q-card'));
+  cards.sort((a, b) => {
+    if (mode === 'acc') return Number(a.dataset.acc) - Number(b.dataset.acc);
+    if (mode === 'pts') return Number(b.dataset.pts || 0) - Number(a.dataset.pts || 0);
+    return Number(a.dataset.q) - Number(b.dataset.q);
+  });
+  cards.forEach(c => wrap.appendChild(c));
+}
+applyFilter();
+</script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>수학 10개년 기출 학습지 제작 · 풀이 스튜디오</title>
+  <link rel="stylesheet" href="math_app.css" />
+</head>
+<body>
+  <div id="toast"></div>
+
+  <div class="app-shell">
+    <!-- HEADER WITH YELLOW BOOKMARK RIBBON (Reference Image Style) -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-ribbon-wrap">
+          <svg class="ribbon-svg" viewBox="0 0 34 44" aria-hidden="true">
+            <path d="M1 1 H33 V42 L17 31 L1 42 Z" fill="#FFE066" stroke="#22201B" stroke-width="2" />
+          </svg>
+          <h1 class="brand-title">10개년 수학 기출</h1>
+        </div>
+        <nav class="nav-tabs">
+          <button class="nav-tab active" data-tab="builder">문항 선택 · 구성</button>
+          <button class="nav-tab" data-tab="worksheet">
+            학습지 생성(2단)
+            <span class="nav-badge" id="badge-cart-count">0</span>
+          </button>
+          <button class="nav-tab" data-tab="solver">문제 풀이 · 필기</button>
+          <button class="nav-tab" data-tab="saved">저장된 학습지</button>
+        </nav>
+      </div>
+      <div class="header-right">
+        <a class="btn btn-sm" href="index.html">시험지 아카이브</a>
+        <button class="btn btn-sm" id="btn-reload-db">새로 고침</button>
+      </div>
+    </header>
+
+    <main class="main-body">
+      <!-- ==================== TAB 1: QUESTION BUILDER ==================== -->
+      <section id="tab-builder">
+        <!-- 4 KPI Boxes -->
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-total-q">-</div>
+            <div class="kpi-lbl">전체 수록 문항 (2017~2026)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-filtered-q">-</div>
+            <div class="kpi-lbl">현재 조건 검색 결과</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-cart-q">0</div>
+            <div class="kpi-lbl">학습지에 담긴 문항</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num" id="kpi-cart-pts">0점</div>
+            <div class="kpi-lbl">구성 문항 총 배점</div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-panel">
+          <div class="f-field">
+            <label>학년</label>
+            <select id="f-grade" class="f-input">
+              <option value="">전체 학년</option>
+              <option value="고1">고1</option>
+              <option value="고2">고2</option>
+              <option value="고3">고3</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>연도</label>
+            <select id="f-year" class="f-input">
+              <option value="">전체 (2017~2026)</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>영역 (출제의도 분류)</label>
+            <select id="f-domain" class="f-input" style="min-width:155px;">
+              <option value="">전체 영역</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>배점</label>
+            <select id="f-pts" class="f-input">
+              <option value="">전체 배점</option>
+              <option value="2">2점</option>
+              <option value="3">3점</option>
+              <option value="4">4점</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>정답률 범위</label>
+            <select id="f-acc" class="f-input">
+              <option value="">전체 정답률</option>
+              <option value="0-25">초고난도 킬러 (0~25%)</option>
+              <option value="0-40">고난도 (0~40%)</option>
+              <option value="40-65">중상 (40~65%)</option>
+              <option value="65-85">중 (65~85%)</option>
+              <option value="85-100">기본 (85~100%)</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>정렬</label>
+            <select id="f-sort" class="f-input">
+              <option value="recent">최신 연도순</option>
+              <option value="acc_asc">정답률 낮은순 (어려운순)</option>
+              <option value="acc_desc">정답률 높은순 (쉬운순)</option>
+              <option value="pts_desc">배점 높은순</option>
+              <option value="used_asc">출제 횟수 적은순 (새 문항 우선)</option>
+              <option value="used_desc">출제 횟수 많은순</option>
+            </select>
+          </div>
+          <div class="f-field" style="flex:1;min-width:180px;">
+            <label>키워드 찾기 (출제의도 · 시험명)</label>
+            <input id="f-kw" class="f-input" placeholder="예: 정적분, 삼각함수, 접선, 미적분..." />
+          </div>
+          <button class="btn btn-yellow" id="btn-auto-pick" title="현재 필터 결과에서 랜덤 10문항 바로 담기">조건 10문항 자동 담기</button>
+        </div>
+
+        <div class="legend-row">
+          <span><i class="dot dot-g"></i>기본 (정답률 75% 이상)</span>
+          <span><i class="dot dot-a"></i>핵심 중 (정답률 45~74%)</span>
+          <span><i class="dot dot-r"></i>고난도·킬러 (정답률 45% 미만)</span>
+          <span><i class="dot dot-p"></i>해설서 [출제의도] 영역 태깅</span>
+        </div>
+
+        <div class="builder-layout">
+          <!-- Left: Question Table -->
+          <div class="table-box">
+            <div class="table-scroll">
+              <table class="ed-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px;">담기</th>
+                    <th>출처 · 번호</th>
+                    <th>배점</th>
+                    <th>영역</th>
+                    <th>정답률</th>
+                    <th>출제의도 (해설서 원문)</th>
+                    <th style="width:66px;">미리보기</th>
+                  </tr>
+                </thead>
+                <tbody id="q-tbody">
+                  <tr><td colspan="7" style="text-align:center;padding:30px;">문항 데이터베이스를 불러오는 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="padding:10px 14px;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-2);">
+              <span id="page-info"></span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-xs" id="btn-pg-prev">← 이전</button>
+                <button class="btn btn-xs" id="btn-pg-next">다음 →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Sticky Cart -->
+          <aside class="cart-panel">
+            <div class="cart-head">
+              <span>학습지 문항 장바구니 (<span id="cart-cnt-title">0</span>)</span>
+              <button class="btn btn-xs" id="btn-cart-clear">비우기</button>
+            </div>
+            <div class="cart-body" id="cart-list">
+              <div style="text-align:center;padding:24px 8px;font-size:13px;color:var(--ink-3);">
+                왼쪽 표에서 체크(담기)하거나<br/><b>[조건 10문항 자동 담기]</b>를 눌러 보세요.
+              </div>
+            </div>
+            <div class="cart-foot">
+              <div class="cart-stats">
+                <span id="cart-avg-acc">평균 정답률: -</span>
+                <span id="cart-pts-sum">총 배점: 0점</span>
+              </div>
+              <button class="btn btn-yellow" id="btn-go-worksheet">2단 학습지 만들기 →</button>
+              <button class="btn btn-ink" id="btn-go-solver">선택 문항 바로 풀기 · 필기 →</button>
+              <button class="btn btn-sm" id="btn-save-set">현재 구성 저장하기</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 2-COLUMN WORKSHEET GENERATOR ==================== -->
+      <section id="tab-worksheet" class="hidden">
+        <div class="ws-toolbar">
+          <div class="f-field">
+            <label>1단 · 학교명 / 과목</label>
+            <input id="ws-school" class="f-input" value="○○고등학교 · 수학영역" style="min-width:190px;" />
+          </div>
+          <div class="f-field">
+            <label>2단 · 강좌 / 학습지 제목</label>
+            <input id="ws-title" class="f-input" value="10개년 기출 집중 학습지" style="min-width:210px;" />
+          </div>
+          <div class="f-field">
+            <label>3단 · 부제 / 강좌 안내</label>
+            <input id="ws-sub" class="f-input" placeholder="예: 3점·4점 핵심 유형 정리" style="min-width:190px;" />
+          </div>
+          <div class="f-field">
+            <label>좌측 문구 (선택 · 비우면 숨김)</label>
+            <input id="ws-badge" class="f-input" value="" placeholder="원하는 문구 입력" style="width:155px;" />
+          </div>
+          <div class="f-field">
+            <label>서식 색상</label>
+            <select id="ws-theme" class="f-input">
+              <option value="">겨울방학(노랑·먹색)</option>
+              <option value="ink">먹빛(흑백인쇄)</option>
+              <option value="navy">감청(네이비)</option>
+              <option value="purple">보라(언어문법 참고)</option>
+              <option value="forest">숲(그린)</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>풀이 여백</label>
+            <select id="ws-gap" class="f-input">
+              <option value="6mm">좁게 (6mm)</option>
+              <option value="14mm" selected>보통 (14mm)</option>
+              <option value="26mm">넓게 (26mm)</option>
+              <option value="40mm">매우 넓게 (40mm)</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>옵션</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;padding:7px 2px;cursor:pointer;">
+              <input type="checkbox" id="ws-show-tags" checked /> 정답률·영역·배점 표시
+            </label>
+          </div>
+          <button class="btn btn-yellow" id="btn-ws-export-html">학습지 HTML 저장</button>
+          <button class="btn btn-ink" id="btn-ws-print-q">학생용 인쇄</button>
+          <button class="btn btn-green" id="btn-ws-print-a">교사용(해설) 인쇄</button>
+        </div>
+
+        <div class="ws-stage">
+          <div id="wsPreview"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: INTERACTIVE SOLVER + SCROLL-ATTACHED INK ==================== -->
+      <section id="tab-solver" class="hidden">
+        <div class="solver-topbar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="font-size:15px;" id="solver-title">선택 문항 풀이 스튜디오</strong>
+            <span class="tag tag-pts" id="solver-q-meta">문항 없음</span>
+          </div>
+          <div class="ink-tools">
+            <button class="btn btn-sm" id="btn-finger-mode">손가락 필기 OFF</button>
+            <button class="color-dot active" data-c="#22201B" style="background:#22201B;" title="먹색"></button>
+            <button class="color-dot" data-c="#2447C7" style="background:#2447C7;" title="파랑"></button>
+            <button class="color-dot" data-c="#A6264E" style="background:#A6264E;" title="빨강/자주"></button>
+            <button class="color-dot" data-c="rgba(255,224,102,0.52)" data-hl="1" style="background:#FFE066;" title="형광펜"></button>
+            <button class="btn btn-sm" id="btn-ink-erase">지우개</button>
+            <button class="btn btn-sm" id="btn-ink-clear">필기 지우기</button>
+          </div>
+        </div>
+
+        <div class="solver-pills" id="solver-pills"></div>
+
+        <div class="solver-panes">
+          <!-- Left: Question Image with Scroll-Attached Ink Canvas -->
+          <div class="ink-pane" id="s-pane-left">
+            <div class="ink-inner" id="s-inner-left">
+              <canvas class="ink-canvas" id="s-canvas-left"></canvas>
+              <div id="s-left-content"></div>
+            </div>
+          </div>
+
+          <!-- Right: Scratchpad + Answer Check + Cropped Official Explanation with Scroll-Attached Ink Canvas -->
+          <div class="ink-pane" id="s-pane-right" style="background:#FFFEF9;">
+            <div class="ink-inner" id="s-inner-right">
+              <canvas class="ink-canvas" id="s-canvas-right"></canvas>
+              <div id="s-right-content"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SAVED WORKSHEETS ==================== -->
+      <section id="tab-saved" class="hidden">
+        <div class="table-box">
+          <div class="cart-head"><span>저장된 맞춤형 학습지 목록</span></div>
+          <div style="padding:16px;" id="saved-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Question Preview Modal -->
+  <div id="modal-preview" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="pv-title">문항 미리보기</span>
+        <button class="btn btn-xs" onclick="document.getElementById('modal-preview').classList.add('hidden')">닫기</button>
+      </div>
+      <div class="modal-body" id="pv-body"></div>
+    </div>
+  </div>
+
+  <script src="math_app.js"></script>
+</body>
+</html>

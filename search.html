@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10개년 수학 전 문항 검색 (영역 · 배점 · 정답률)</title>
+<style>
+  :root { --primary:#2447C7; --ink:#16181D; --ink2:#525866; --bg:#F5F6F8; --border:#E2E6EF; --ok:#0F766E; --wrong:#8A1550; }
+  * { box-sizing:border-box; }
+  body { font-family:"Pretendard","Malgun Gothic",sans-serif; margin:0; background:var(--bg); color:var(--ink); padding:20px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  .head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .btn { padding:7px 12px; border-radius:9px; border:1px solid var(--border); background:#fff; color:var(--ink); font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; }
+  .btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; background:#fff; padding:14px 16px; border-radius:14px; border:1px solid var(--border); margin-bottom:14px; }
+  select, input { padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(460px, 1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .ch { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; padding:10px 13px; background:#F9FAFB; border-bottom:1px solid var(--border); font-size:12px; }
+  .tag { display:inline-block; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; margin-right:3px; }
+  .tp { background:#EEF2FF; color:var(--primary); }
+  .td { background:#F3F4F6; color:var(--ink); }
+  .ta { background:#ECFDF5; color:var(--ok); }
+  .tw { background:#FDF2F8; color:var(--wrong); }
+  .cimg { padding:10px; text-align:center; }
+  .cimg img { max-width:100%; height:auto; }
+  .ci { padding:6px 13px; font-size:12px; color:var(--ink2); border-top:1px dashed var(--border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 style="margin:0;font-size:21px;">🔍 10개년 수학 전 문항 검색 (영역 · 배점 · 정답률)</h1>
+    <a class="btn" href="index.html">← 시험지 목록으로</a>
+  </div>
+  <div class="filters">
+    <select id="fg"><option value="">전체 학년</option><option value="고1">고1</option><option value="고2">고2</option><option value="고3">고3</option></select>
+    <select id="fy"><option value="">전체 연도</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option></select>
+    <select id="fd"><option value="">전체 영역</option><option value="경우의 수·순열·조합">경우의 수·순열·조합</option><option value="기타·융합">기타·융합</option><option value="기하">기하</option><option value="다항식·방정식·부등식">다항식·방정식·부등식</option><option value="도형의 방정식">도형의 방정식</option><option value="미분">미분</option><option value="미적분">미적분</option><option value="벡터·공간도형">벡터·공간도형</option><option value="삼각함수">삼각함수</option><option value="수열">수열</option><option value="이차곡선">이차곡선</option><option value="적분">적분</option><option value="지수·로그">지수·로그</option><option value="집합·명제">집합·명제</option><option value="통계">통계</option><option value="함수·그래프">함수·그래프</option><option value="함수의 극한·연속">함수의 극한·연속</option><option value="행렬">행렬</option><option value="확률">확률</option><option value="확률·통계">확률·통계</option></select>
+    <select id="fp"><option value="">전체 배점</option><option value="2">2점</option><option value="3">3점</option><option value="4">4점</option></select>
+    <select id="fa">
+      <option value="">전체 정답률</option>
+      <option value="0-30">킬러 (0~30%)</option>
+      <option value="30-60">고난도 (30~60%)</option>
+      <option value="60-85">중난도 (60~85%)</option>
+      <option value="85-100">기본 (85~100%)</option>
+    </select>
+    <input id="fq" placeholder="출제의도 키워드 (예: 접선, 정적분, 조건부확률)" style="flex:1;min-width:180px;" />
+    <button class="btn primary" onclick="runSearch()">검색</button>
+    <span id="scnt" style="align-self:center;font-size:12.5px;font-weight:700;color:var(--ink2);"></span>
+  </div>
+  <div class="grid" id="sgrid">로딩 중...</div>
+</div>
+<script>
+let ALL_Q = [];
+fetch('questions_index.json').then(r => r.json()).then(d => { ALL_Q = d; runSearch(); });
+function runSearch() {
+  const g = document.getElementById('fg').value;
+  const y = document.getElementById('fy').value;
+  const d = document.getElementById('fd').value;
+  const p = document.getElementById('fp').value;
+  const a = document.getElementById('fa').value;
+  const kw = document.getElementById('fq').value.trim().toLowerCase();
+  let [lo, hi] = a ? a.split('-').map(Number) : [0, 100];
+  const matched = ALL_Q.filter(q =>
+    (!g || q.grade===g) && (!y || q.year===y) && (!d || q.domain===d) && (!p || String(q.points)===p) &&
+    (!a || (q.accuracy !== '' && Number(q.accuracy) >= lo && Number(q.accuracy) <= hi)) &&
+    (!kw || (q.intent||'').toLowerCase().includes(kw) || (q.title||'').toLowerCase().includes(kw))
+  );
+  document.getElementById('scnt').textContent = `검색 결과 ${matched.length.toLocaleString()}문항 (최대 60문항 표시)`;
+  document.getElementById('sgrid').innerHTML = matched.slice(0, 60).map(q => `
+    <div class="card">
+      <div class="ch">
+        <div>
+          <b>${q.grade} ${q.year} ${q.qnum}번</b>
+          <span class="tag tp">${q.points}점</span>
+          <span class="tag td">${q.domain}</span>
+          <span class="tag ${q.accuracy !== '' && Number(q.accuracy) < 40 ? 'tw' : 'ta'}">정답률 ${q.accuracy !== '' ? q.accuracy+'%' : '-'}</span>
+        </div>
+        <a href="${q.html_rel}" style="color:var(--primary);font-weight:700;text-decoration:none;">시험지 열기 →</a>
+      </div>
+      <div class="cimg"><img src="${q.q_img_rel}" loading="lazy" alt=""></div>
+      ${q.intent ? `<div class="ci">[출제의도] ${q.intent}</div>` : ''}
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
