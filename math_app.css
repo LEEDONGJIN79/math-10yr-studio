@@ -565,8 +565,6 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   max-height: 205mm;
   height: auto;
   display: block;
-  filter: grayscale(1) brightness(1.06) contrast(2.2);
-  mix-blend-mode: multiply;
 }
 .ws-gap {
   position: relative;
@@ -654,8 +652,6 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   height: auto;
   display: block;
   margin-bottom: 2mm;
-  filter: grayscale(1) brightness(1.06) contrast(2.2);
-  mix-blend-mode: multiply;
 }
 
 /* ==================== INTERACTIVE INK SOLVER ==================== */
@@ -856,8 +852,7 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
     break-after: auto;
   }
   .ws-q img, .ws-exp-item img {
-    filter: grayscale(1) brightness(1.08) contrast(2.6) !important;
-    mix-blend-mode: multiply;
+    filter: none !important;
   }
   .wh-rule { border-top: 1.5px solid #000 !important; }
   .wh-rule-thick { border-top: 2.5px solid #000 !important; }
