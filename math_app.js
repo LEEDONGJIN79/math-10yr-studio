@@ -18,6 +18,8 @@
     WS_META: 'math10_ws_meta_v1',
     USAGE_CNT: 'math10_usage_count_v1',
     Q_GAPS: 'math10_q_gaps_v1',
+    Q_BREAKS: 'math10_q_breaks_v1',
+    WS_SCALE: 'math10_ws_scale_v1',
   };
 
   const CIRCLED = ['①', '②', '③', '④', '⑤'];
@@ -43,6 +45,9 @@
     activeInk: {}, // { left: strokes[], right: strokes[] }
     usageCounts: {}, // { [id]: number }
     qGaps: {}, // { [id]: number (mm) }
+    qBreaks: {}, // { [id]: 1 } — force question to start at next column
+    wsScale: 100, // 65..115 (%)
+    ordPanelOpen: false,
   };
 
   // ==================== HELPERS ====================
@@ -156,6 +161,10 @@
       state.solverAnswers = loadJson(STORAGE_KEYS.SOLVER_ANS, {});
       state.usageCounts = loadJson(STORAGE_KEYS.USAGE_CNT, {});
       state.qGaps = loadJson(STORAGE_KEYS.Q_GAPS, {});
+      state.qBreaks = loadJson(STORAGE_KEYS.Q_BREAKS, {});
+      const savedScale = Number(loadJson(STORAGE_KEYS.WS_SCALE, 100));
+      state.wsScale = Number.isFinite(savedScale) && savedScale >= 65 && savedScale <= 115 ? savedScale : 100;
+      if ($('ws-scale-val')) $('ws-scale-val').textContent = `${state.wsScale}%`;
 
       populateFilterOptions();
       applyFilters(true);
@@ -446,6 +455,11 @@
     ['builder', 'worksheet', 'solver', 'saved'].forEach((t) => {
       $(`tab-${t}`).classList.toggle('hidden', t !== tab);
     });
+    if (tab !== 'worksheet' && $('ws-ord-panel')) {
+      state.ordPanelOpen = false;
+      $('ws-ord-panel').classList.add('hidden');
+      if ($('btn-ws-order')) $('btn-ws-order').classList.remove('btn-yellow');
+    }
     if (tab === 'worksheet') renderWorksheet();
     if (tab === 'solver') renderSolver();
     if (tab === 'saved') renderSavedSets();
@@ -454,7 +468,7 @@
   // ==================== TAB 2: 2-COLUMN A4 WORKSHEET GENERATOR ====================
   function getWsMeta() {
     const gapVal = parseInt($('ws-gap').value, 10);
-    const gapNum = Number.isFinite(gapVal) ? gapVal : 14;
+    const gapNum = Number.isFinite(gapVal) ? gapVal : 24;
     if ($('ws-gap-val')) $('ws-gap-val').textContent = `${gapNum}mm`;
     return {
       school: $('ws-school').value.trim() || '○○고등학교 · 수학영역',
@@ -530,7 +544,8 @@
         : '';
       const customMm = state.qGaps[it.id];
       const gapMm = Number.isFinite(customMm) ? customMm : meta.gapNum;
-      return `<div class="ws-q">
+      const hasBrk = !!state.qBreaks[it.id];
+      return `<div class="ws-q${hasBrk ? ' has-brk' : ''}" data-qid="${esc(it.id)}"${hasBrk ? ' data-brk="1"' : ''}>
         <div class="ws-q-meta">
           <span class="ws-q-no">${String(i + 1).padStart(2, '0')}.</span>
           ${chips}
@@ -631,6 +646,19 @@
       if (!el) continue;
 
       let target = colIdx === 0 ? cur.c1 : cur.c2;
+
+      // Forced column break ("↓ 다음 단으로") when current column is non-empty
+      if (el.dataset.brk === '1' && target.children.length > 0) {
+        if (colIdx === 0) {
+          colIdx = 1;
+          target = cur.c2;
+        } else {
+          cur = makePage(false);
+          colIdx = 0;
+          target = cur.c1;
+        }
+      }
+
       target.appendChild(el);
 
       // Check if block overflows fixed A4 column height
@@ -710,6 +738,8 @@
     const meta = getWsMeta();
     if (meta.theme) wrap.setAttribute('data-theme', meta.theme);
     else wrap.removeAttribute('data-theme');
+    wrap.style.setProperty('--qimgw', `${state.wsScale}%`);
+    if ($('ws-scale-val')) $('ws-scale-val').textContent = `${state.wsScale}%`;
 
     const items = getCartItems();
     if (!items.length) {
@@ -758,10 +788,334 @@
     const info = document.createElement('div');
     info.className = 'ws-preview-info';
     info.style.cssText = 'text-align:center;font-family:"Pretendard",sans-serif;font-size:12.5px;font-weight:700;color:#5A554A;margin-bottom:12px;';
-    info.textContent = `A4 (210 × 296mm) 자동 쪽 나눔 완료 — 문제지 ${qPageCnt}쪽 · 정답·해설지 ${aPageCnt}쪽 (총 ${items.length}문항) · 문제 아래 점선을 잡아 끌어 개별 간격을 조절할 수 있습니다`;
+    info.textContent = `A4 (210 × 296mm) 자동 쪽 나눔 완료 — 문제지 ${qPageCnt}쪽 · 정답·해설지 ${aPageCnt}쪽 (총 ${items.length}문항) · 문항에 마우스를 올려 단 이동/여백 조절, 아래 점선 드래그로 자유 배치`;
     wrap.prepend(info);
 
     bindGapDragHandles(wrap);
+    decorateWorksheetCols(wrap);
+    if (state.ordPanelOpen) renderWsOrderPanel();
+  }
+
+  function freePxInCol(col) {
+    const qs = [...col.querySelectorAll(':scope > .ws-q')];
+    if (!qs.length) return col.clientHeight;
+    const last = qs[qs.length - 1];
+    return Math.max(0, col.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
+  }
+
+  function pullQuestionBack(qEl, cols, ci) {
+    const PX_PER_MM = 96 / 25.4;
+    const qid = qEl.dataset.qid;
+    if (qid && state.qBreaks[qid]) {
+      delete state.qBreaks[qid];
+      saveJson(STORAGE_KEYS.Q_BREAKS, state.qBreaks);
+      toast('단 나눔을 해제해 앞 단으로 되돌렸습니다.');
+      renderWorksheet();
+      return;
+    }
+    if (ci <= 0) {
+      toast('앞에 당겨 올 단이 없습니다.');
+      return;
+    }
+    const prevCol = cols[ci - 1];
+    const freePrev = freePxInCol(prevCol);
+    const qH = qEl.getBoundingClientRect().height + 6;
+    let needPx = qH - freePrev;
+    if (needPx <= 0) {
+      renderWorksheet();
+      return;
+    }
+    const prevGaps = [...prevCol.querySelectorAll('.ws-gap')];
+    const poolPx = prevGaps.reduce((sum, g) => sum + g.getBoundingClientRect().height, 0);
+    if (poolPx < needPx) {
+      const shortMm = Math.ceil((needPx - poolPx) / PX_PER_MM);
+      toast(`앞 단에 약 ${shortMm}mm 모자랍니다. 문항 크기를 줄이거나 앞 단 여백을 조정해 보세요.`);
+      return;
+    }
+    for (let k = prevGaps.length - 1; k >= 0 && needPx > 0; k--) {
+      const g = prevGaps[k];
+      const gQid = g.dataset.qid;
+      const curPx = g.getBoundingClientRect().height;
+      const cut = Math.min(curPx, needPx);
+      const nextMm = Math.max(0, Math.floor((curPx - cut) / PX_PER_MM));
+      if (gQid) state.qGaps[gQid] = nextMm;
+      needPx -= cut;
+    }
+    saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+    toast('앞 단 여백을 줄여 문항을 앞으로 당겨 왔습니다.');
+    renderWorksheet();
+  }
+
+  function fillColGapsEvenly(col) {
+    const PX_PER_MM = 96 / 25.4;
+    const gaps = [...col.querySelectorAll(':scope > .ws-q > .ws-gap')];
+    if (!gaps.length) return false;
+    const freeMm = Math.floor(freePxInCol(col) / PX_PER_MM) - 2;
+    if (freeMm < 2) return false;
+    const addEach = Math.floor(freeMm / gaps.length);
+    const rem = freeMm - addEach * gaps.length;
+    gaps.forEach((g, idx) => {
+      const qid = g.dataset.qid;
+      if (!qid) return;
+      const curMm = Math.round(g.getBoundingClientRect().height / PX_PER_MM);
+      const bonus = addEach + (idx === gaps.length - 1 ? rem : 0);
+      state.qGaps[qid] = Math.min(220, curMm + bonus);
+    });
+    return true;
+  }
+
+  function autoFillAllCols() {
+    const wrap = $('wsPreview');
+    const cols = [...wrap.querySelectorAll('.ws-q-page .ws-col')];
+    let changed = 0;
+    cols.forEach((col) => {
+      if (fillColGapsEvenly(col)) changed++;
+    });
+    if (!changed) {
+      toast('채울 남은 공간이 있는 단이 없습니다.');
+      return;
+    }
+    saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+    toast(`${changed}개 단의 남은 공간을 풀이 여백으로 균등하게 채웠습니다.`);
+    renderWorksheet();
+  }
+
+  function decorateWorksheetCols(root) {
+    const PX_PER_MM = 96 / 25.4;
+    const meta = getWsMeta();
+    const cols = [...root.querySelectorAll('.ws-q-page .ws-col')];
+    cols.forEach((col, ci) => {
+      const freeMm = Math.floor(freePxInCol(col) / PX_PER_MM);
+      const qEls = [...col.querySelectorAll(':scope > .ws-q')];
+      qEls.forEach((qEl, bi) => {
+        const qid = qEl.dataset.qid;
+        if (!qid) return;
+        const mv = document.createElement('div');
+        mv.className = 'ws-mv';
+
+        if (ci > 0 && bi === 0) {
+          const btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.textContent = '↑ 앞으로 당기기';
+          btnUp.title = '앞 단 여백을 줄여 이 문항을 앞 단으로 당겨 옵니다';
+          btnUp.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            pullQuestionBack(qEl, cols, ci);
+          });
+          mv.appendChild(btnUp);
+        }
+
+        const isBrk = !!state.qBreaks[qid];
+        const btnBrk = document.createElement('button');
+        btnBrk.type = 'button';
+        btnBrk.textContent = isBrk ? '↓ 밀어내기 해제' : '↓ 다음 단으로';
+        btnBrk.title = '이 문항부터 다음 단(또는 다음 쪽)에서 시작합니다';
+        if (isBrk) btnBrk.classList.add('on');
+        btnBrk.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (state.qBreaks[qid]) delete state.qBreaks[qid];
+          else state.qBreaks[qid] = 1;
+          saveJson(STORAGE_KEYS.Q_BREAKS, state.qBreaks);
+          renderWorksheet();
+        });
+        mv.appendChild(btnBrk);
+
+        const nudge = (deltaMm) => {
+          const cur = Number.isFinite(state.qGaps[qid]) ? state.qGaps[qid] : meta.gapNum;
+          state.qGaps[qid] = Math.max(0, Math.min(220, cur + deltaMm));
+          saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+          renderWorksheet();
+        };
+
+        const btnMinus = document.createElement('button');
+        btnMinus.type = 'button';
+        btnMinus.textContent = '−10';
+        btnMinus.title = '이 문항 풀이 여백 10mm 줄이기';
+        btnMinus.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          nudge(-10);
+        });
+        mv.appendChild(btnMinus);
+
+        const btnPlus = document.createElement('button');
+        btnPlus.type = 'button';
+        btnPlus.textContent = '＋10';
+        btnPlus.title = '이 문항 풀이 여백 10mm 늘리기';
+        btnPlus.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          nudge(10);
+        });
+        mv.appendChild(btnPlus);
+
+        if (freeMm >= 4) {
+          const btnFill = document.createElement('button');
+          btnFill.type = 'button';
+          btnFill.textContent = '↕ 채우기';
+          btnFill.title = `이 단의 남은 공간(${freeMm}mm)을 이 문항 풀이 여백으로 채웁니다`;
+          btnFill.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const gEl = qEl.querySelector('.ws-gap');
+            const curMm = gEl ? Math.round(gEl.getBoundingClientRect().height / PX_PER_MM) : meta.gapNum;
+            state.qGaps[qid] = Math.min(220, curMm + Math.max(0, freeMm - 2));
+            saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+            renderWorksheet();
+          });
+          mv.appendChild(btnFill);
+        }
+
+        qEl.appendChild(mv);
+      });
+
+      if (qEls.length && freeMm >= 4) {
+        const hint = document.createElement('div');
+        hint.className = 'ws-freehint';
+        hint.innerHTML = `<span>남은 공간 ${freeMm}mm</span>`;
+        const fillBtn = document.createElement('button');
+        fillBtn.type = 'button';
+        fillBtn.className = 'ws-freehint-btn';
+        fillBtn.textContent = '이 단 균등 채우기';
+        fillBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (fillColGapsEvenly(col)) {
+            saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+            renderWorksheet();
+          }
+        });
+        hint.appendChild(fillBtn);
+        col.appendChild(hint);
+      }
+    });
+  }
+
+  function renderWsOrderPanel() {
+    const panel = $('ws-ord-panel');
+    if (!panel) return;
+    if (!state.ordPanelOpen) {
+      panel.classList.add('hidden');
+      return;
+    }
+    panel.classList.remove('hidden');
+    const items = getCartItems();
+    const prevScroll = panel.scrollTop;
+    panel.innerHTML = '';
+
+    const head = document.createElement('div');
+    head.className = 'ws-ord-head';
+    head.innerHTML = `<b>문항 순서 (${items.length}문항)</b>`;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn btn-xs';
+    closeBtn.textContent = '닫기';
+    closeBtn.addEventListener('click', () => {
+      state.ordPanelOpen = false;
+      $('btn-ws-order').classList.remove('btn-yellow');
+      panel.classList.add('hidden');
+    });
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+
+    const sub = document.createElement('p');
+    sub.className = 'ws-ord-sub';
+    sub.textContent = '끌어서 옮기거나 ▲▼를 누르세요. 번호·정답·해설 순서가 즉시 함께 바뀝니다.';
+    panel.appendChild(sub);
+
+    let dragFrom = -1;
+    const clearDrop = () => panel.querySelectorAll('.ws-ord-row').forEach((r) => r.classList.remove('dropb', 'dropa', 'drag'));
+    const reorder = (from, to) => {
+      if (from === to || to < 0 || to >= state.cartIds.length) return;
+      const [moved] = state.cartIds.splice(from, 1);
+      state.cartIds.splice(to, 0, moved);
+      saveJson(STORAGE_KEYS.CART, state.cartIds);
+      updateCartUI();
+      renderWorksheet();
+    };
+
+    items.forEach((it, idx) => {
+      const row = document.createElement('div');
+      row.className = 'ws-ord-row';
+      row.draggable = true;
+
+      const num = document.createElement('span');
+      num.className = 'ws-ord-num';
+      num.textContent = String(idx + 1).padStart(2, '0');
+
+      const info = document.createElement('div');
+      info.className = 'ws-ord-info';
+      info.title = '클릭하면 학습지에서 해당 문항으로 이동합니다';
+      info.innerHTML = `<b>${esc(it.year)} ${esc(it.grade)} ${esc(shortTitle(it.title))} #${it.qnum}</b><span>${esc(it.domain || '-')} · ${it.points || '-'}점${state.qBreaks[it.id] ? ' · ↓단나눔' : ''}</span>`;
+      info.addEventListener('click', () => {
+        const target = document.querySelector(`#wsPreview .ws-q[data-qid="${CSS.escape(it.id)}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('flash');
+          setTimeout(() => target.classList.remove('flash'), 1200);
+        }
+      });
+
+      const btns = document.createElement('div');
+      btns.className = 'ws-ord-btns';
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'btn btn-xs';
+      up.textContent = '▲';
+      up.disabled = idx === 0;
+      up.addEventListener('click', (e) => {
+        e.stopPropagation();
+        reorder(idx, idx - 1);
+      });
+      const dn = document.createElement('button');
+      dn.type = 'button';
+      dn.className = 'btn btn-xs';
+      dn.textContent = '▼';
+      dn.disabled = idx === items.length - 1;
+      dn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        reorder(idx, idx + 1);
+      });
+      btns.appendChild(up);
+      btns.appendChild(dn);
+
+      row.appendChild(num);
+      row.appendChild(info);
+      row.appendChild(btns);
+
+      row.addEventListener('dragstart', (e) => {
+        dragFrom = idx;
+        row.classList.add('drag');
+        try {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(idx));
+        } catch {}
+      });
+      row.addEventListener('dragend', () => {
+        dragFrom = -1;
+        clearDrop();
+      });
+      row.addEventListener('dragover', (e) => {
+        if (dragFrom < 0) return;
+        e.preventDefault();
+        const r = row.getBoundingClientRect();
+        const after = e.clientY - r.top > r.height / 2;
+        row.classList.toggle('dropb', !after);
+        row.classList.toggle('dropa', after);
+      });
+      row.addEventListener('dragleave', () => row.classList.remove('dropb', 'dropa'));
+      row.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (dragFrom < 0) return;
+        const r = row.getBoundingClientRect();
+        const after = e.clientY - r.top > r.height / 2;
+        let to = idx + (after ? 1 : 0);
+        const from = dragFrom;
+        if (from < to) to--;
+        dragFrom = -1;
+        clearDrop();
+        reorder(from, to);
+      });
+
+      panel.appendChild(row);
+    });
+    panel.scrollTop = prevScroll;
   }
 
   function bindGapDragHandles(root) {
@@ -868,7 +1222,7 @@
     const pagesHtml = pages
       .map((p) => {
         const clone = p.cloneNode(true);
-        clone.querySelectorAll('.ws-gap-handle').forEach((h) => h.remove());
+        clone.querySelectorAll('.ws-gap-handle,.ws-mv,.ws-freehint').forEach((h) => h.remove());
         clone.querySelectorAll('img').forEach((im) => {
           const raw = im.getAttribute('src') || '';
           if (raw && !raw.startsWith('http') && !raw.startsWith('data:')) {
@@ -924,7 +1278,7 @@ html,body{margin:0;padding:0;background:#E7E3D5;font-family:"Gowun Batang","Bata
 .ws-q-no{font-weight:900;font-size:10.5pt;color:#000}
 .ws-q-chip{background:var(--acl);color:#000;border:.8px solid #555;padding:.4mm 1.8mm;border-radius:2px;font-size:7.5pt;font-weight:800}
 .ws-q-src{font-size:7.6pt;font-weight:600;color:#222;margin-left:auto}
-.ws-q img{width:auto;max-width:100%;max-height:205mm;height:auto;display:block}
+.ws-q img{width:auto;max-width:${state.wsScale}%;max-height:205mm;height:auto;display:block}
 .ws-gap{height:var(--qgap,14mm);border-bottom:1px dotted #666;margin-bottom:2mm;display:flex;align-items:flex-end;justify-content:flex-end;font-size:7.2pt;color:#666;font-family:"Pretendard",sans-serif}
 .ws-ans-title{font-size:14pt;font-weight:800;color:#000;padding-bottom:2mm;border-bottom:2.2px solid #000;margin:0 0 3mm}
 .ws-akey{border:1.2px solid #000;background:var(--acl);padding:2.5mm 3mm;margin-bottom:4mm;font-size:9.2pt;font-weight:700;line-height:1.7;font-family:"Pretendard",sans-serif;color:#000}
@@ -1407,11 +1761,30 @@ html,body{margin:0;padding:0;background:#E7E3D5;font-family:"Gowun Batang","Bata
     gapSlider.addEventListener('change', renderWorksheet);
     $('btn-ws-gap-reset').addEventListener('click', () => {
       state.qGaps = {};
+      state.qBreaks = {};
+      state.wsScale = 100;
       saveJson(STORAGE_KEYS.Q_GAPS, {});
-      gapSlider.value = '14';
-      if ($('ws-gap-val')) $('ws-gap-val').textContent = '14mm';
+      saveJson(STORAGE_KEYS.Q_BREAKS, {});
+      saveJson(STORAGE_KEYS.WS_SCALE, 100);
+      gapSlider.value = '24';
+      if ($('ws-gap-val')) $('ws-gap-val').textContent = '24mm';
+      if ($('ws-scale-val')) $('ws-scale-val').textContent = '100%';
       renderWorksheet();
-      toast('모든 문항 여백을 기본값(14mm)으로 초기화했습니다.');
+      toast('여백·단 나눔·문항 크기를 모두 기본값으로 초기화했습니다.');
+    });
+    const setScale = (next) => {
+      state.wsScale = Math.max(65, Math.min(115, next));
+      saveJson(STORAGE_KEYS.WS_SCALE, state.wsScale);
+      if ($('ws-scale-val')) $('ws-scale-val').textContent = `${state.wsScale}%`;
+      renderWorksheet();
+    };
+    $('btn-ws-scale-dn').addEventListener('click', () => setScale(state.wsScale - 5));
+    $('btn-ws-scale-up').addEventListener('click', () => setScale(state.wsScale + 5));
+    $('btn-ws-autofill').addEventListener('click', autoFillAllCols);
+    $('btn-ws-order').addEventListener('click', () => {
+      state.ordPanelOpen = !state.ordPanelOpen;
+      $('btn-ws-order').classList.toggle('btn-yellow', state.ordPanelOpen);
+      renderWsOrderPanel();
     });
     $('btn-ws-export-html').addEventListener('click', exportWorksheetHtml);
     $('btn-ws-print-q').addEventListener('click', () => printWorksheet(false));
