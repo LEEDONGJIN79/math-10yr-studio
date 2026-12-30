@@ -17,6 +17,7 @@
     SOLVER_ANS: 'math10_solver_ans_v1',
     WS_META: 'math10_ws_meta_v1',
     USAGE_CNT: 'math10_usage_count_v1',
+    Q_GAPS: 'math10_q_gaps_v1',
   };
 
   const CIRCLED = ['①', '②', '③', '④', '⑤'];
@@ -41,6 +42,7 @@
     isEraser: false,
     activeInk: {}, // { left: strokes[], right: strokes[] }
     usageCounts: {}, // { [id]: number }
+    qGaps: {}, // { [id]: number (mm) }
   };
 
   // ==================== HELPERS ====================
@@ -149,10 +151,11 @@
       state.byId.clear();
       state.all.forEach((it) => state.byId.set(it.id, it));
 
-      // Restore cart, solver answers & usage counts
+      // Restore cart, solver answers, usage counts & per-question gaps
       state.cartIds = loadJson(STORAGE_KEYS.CART, []).filter((id) => state.byId.has(id));
       state.solverAnswers = loadJson(STORAGE_KEYS.SOLVER_ANS, {});
       state.usageCounts = loadJson(STORAGE_KEYS.USAGE_CNT, {});
+      state.qGaps = loadJson(STORAGE_KEYS.Q_GAPS, {});
 
       populateFilterOptions();
       applyFilters(true);
@@ -450,13 +453,17 @@
 
   // ==================== TAB 2: 2-COLUMN A4 WORKSHEET GENERATOR ====================
   function getWsMeta() {
+    const gapVal = parseInt($('ws-gap').value, 10);
+    const gapNum = Number.isFinite(gapVal) ? gapVal : 14;
+    if ($('ws-gap-val')) $('ws-gap-val').textContent = `${gapNum}mm`;
     return {
       school: $('ws-school').value.trim() || '○○고등학교 · 수학영역',
       title: $('ws-title').value.trim() || '10개년 기출 집중 학습지',
       sub: $('ws-sub').value.trim(),
       badge: $('ws-badge').value.trim(),
       theme: $('ws-theme').value,
-      gap: $('ws-gap').value,
+      gap: `${gapNum}mm`,
+      gapNum,
       showTags: $('ws-show-tags').checked,
     };
   }
@@ -473,7 +480,13 @@
     if (m.sub != null) $('ws-sub').value = m.sub;
     if (m.badge != null && m.badge !== '기출 적용 학습지') $('ws-badge').value = m.badge;
     if (m.theme != null) $('ws-theme').value = m.theme;
-    if (m.gap) $('ws-gap').value = m.gap;
+    if (m.gap) {
+      const n = parseInt(String(m.gap), 10);
+      if (Number.isFinite(n)) {
+        $('ws-gap').value = String(n);
+        if ($('ws-gap-val')) $('ws-gap-val').textContent = `${n}mm`;
+      }
+    }
     if (typeof m.showTags === 'boolean') $('ws-show-tags').checked = m.showTags;
   }
 
@@ -515,6 +528,8 @@
            ${it.domain ? `<span class="ws-q-chip">${esc(it.domain)}</span>` : ''}
            ${a != null ? `<span class="ws-q-chip">정답률 ${a.toFixed(1)}%</span>` : ''}`
         : '';
+      const customMm = state.qGaps[it.id];
+      const gapMm = Number.isFinite(customMm) ? customMm : meta.gapNum;
       return `<div class="ws-q">
         <div class="ws-q-meta">
           <span class="ws-q-no">${String(i + 1).padStart(2, '0')}.</span>
@@ -522,7 +537,9 @@
           <span class="ws-q-src">${esc(it.year)} ${esc(it.grade)} ${esc(shortTitle(it.title))} #${it.qnum}</span>
         </div>
         <img src="${esc(basePrefix + it.q_img_rel)}" alt="${i + 1}번 문제" />
-        <div class="ws-gap" style="--qgap:${esc(meta.gap)};">풀이 공간</div>
+        <div class="ws-gap" data-qid="${esc(it.id)}" style="--qgap:${gapMm}mm;">풀이 공간 (${gapMm}mm)
+          <div class="ws-gap-handle" data-qid="${esc(it.id)}" title="선을 잡아 위아래로 끌어서 간격 조절 · 더블클릭 시 초기화"><span>↕ ${gapMm}mm 조절</span></div>
+        </div>
       </div>`;
     });
 
@@ -725,8 +742,59 @@
     // Subtle page summary badge at top of preview stage
     const info = document.createElement('div');
     info.style.cssText = 'text-align:center;font-family:"Pretendard",sans-serif;font-size:12.5px;font-weight:700;color:#5A554A;margin-bottom:12px;';
-    info.textContent = `A4 (210 × 296mm) 자동 쪽 나눔 완료 — 문제지 ${qPageCnt}쪽 · 정답·해설지 ${aPageCnt}쪽 (총 ${items.length}문항)`;
+    info.textContent = `A4 (210 × 296mm) 자동 쪽 나눔 완료 — 문제지 ${qPageCnt}쪽 · 정답·해설지 ${aPageCnt}쪽 (총 ${items.length}문항) · 문제 아래 점선을 잡아 끌어 개별 간격을 조절할 수 있습니다`;
     wrap.prepend(info);
+
+    bindGapDragHandles(wrap);
+  }
+
+  function bindGapDragHandles(root) {
+    const PX_PER_MM = 96 / 25.4;
+    root.querySelectorAll('.ws-gap-handle').forEach((handle) => {
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const gapEl = handle.closest('.ws-gap');
+        const qid = handle.dataset.qid;
+        if (!gapEl || !qid) return;
+        const startY = e.clientY;
+        const startH = gapEl.getBoundingClientRect().height;
+        gapEl.classList.add('dragging');
+        const labelSpan = handle.querySelector('span');
+        let latestMm = Math.round(startH / PX_PER_MM);
+
+        const onMove = (ev) => {
+          const dy = ev.clientY - startY;
+          const nextMm = Math.max(0, Math.min(180, Math.round((startH + dy) / PX_PER_MM)));
+          latestMm = nextMm;
+          gapEl.style.setProperty('--qgap', `${nextMm}mm`);
+          gapEl.childNodes[0].nodeValue = `풀이 공간 (${nextMm}mm) `;
+          if (labelSpan) labelSpan.textContent = `↕ ${nextMm}mm`;
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          gapEl.classList.remove('dragging');
+          state.qGaps[qid] = latestMm;
+          saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+          renderWorksheet();
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      handle.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        const qid = handle.dataset.qid;
+        if (!qid) return;
+        delete state.qGaps[qid];
+        saveJson(STORAGE_KEYS.Q_GAPS, state.qGaps);
+        toast('이 문항의 여백을 기본값으로 되돌렸습니다.');
+        renderWorksheet();
+      });
+    });
   }
 
   function printWorksheet(includeAnswer) {
@@ -764,6 +832,7 @@
     const pagesHtml = pages
       .map((p) => {
         const clone = p.cloneNode(true);
+        clone.querySelectorAll('.ws-gap-handle').forEach((h) => h.remove());
         clone.querySelectorAll('img').forEach((im) => {
           const raw = im.getAttribute('src') || '';
           if (raw && !raw.startsWith('http') && !raw.startsWith('data:')) {
@@ -1291,9 +1360,22 @@ html,body{margin:0;padding:0;background:#E7E3D5;font-family:"Gowun Batang","Bata
     $('btn-save-set').addEventListener('click', saveCurrentSet);
 
     // Worksheet controls
-    ['ws-school', 'ws-title', 'ws-sub', 'ws-badge', 'ws-theme', 'ws-gap', 'ws-show-tags'].forEach((id) => {
+    ['ws-school', 'ws-title', 'ws-sub', 'ws-badge', 'ws-theme', 'ws-show-tags'].forEach((id) => {
       const el = $(id);
       el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', renderWorksheet);
+    });
+    const gapSlider = $('ws-gap');
+    gapSlider.addEventListener('input', () => {
+      if ($('ws-gap-val')) $('ws-gap-val').textContent = `${gapSlider.value}mm`;
+    });
+    gapSlider.addEventListener('change', renderWorksheet);
+    $('btn-ws-gap-reset').addEventListener('click', () => {
+      state.qGaps = {};
+      saveJson(STORAGE_KEYS.Q_GAPS, {});
+      gapSlider.value = '14';
+      if ($('ws-gap-val')) $('ws-gap-val').textContent = '14mm';
+      renderWorksheet();
+      toast('모든 문항 여백을 기본값(14mm)으로 초기화했습니다.');
     });
     $('btn-ws-export-html').addEventListener('click', exportWorksheetHtml);
     $('btn-ws-print-q').addEventListener('click', () => printWorksheet(false));

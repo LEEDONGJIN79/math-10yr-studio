@@ -568,7 +568,9 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   filter: grayscale(1) contrast(1.9) brightness(0.88);
 }
 .ws-gap {
+  position: relative;
   height: var(--qgap, 14mm);
+  min-height: 4mm;
   border-bottom: 1px dotted #666;
   margin-bottom: 2mm;
   display: flex;
@@ -577,6 +579,37 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   font-size: 7.2pt;
   color: #666;
   font-family: "Pretendard", sans-serif;
+  user-select: none;
+}
+.ws-gap-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 10px;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+.ws-gap-handle:hover {
+  background: rgba(255, 224, 102, 0.35);
+}
+.ws-gap-handle span {
+  font-size: 8.5px;
+  color: #444;
+  background: #FFF6CC;
+  border: 0.5px solid #999;
+  padding: 0 5px;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+  white-space: nowrap;
+}
+.ws-gap:hover .ws-gap-handle span,
+.ws-gap.dragging .ws-gap-handle span {
+  opacity: 1;
 }
 
 /* Answer Page inside worksheet */
@@ -832,4 +865,5 @@ table.ed-table tr.in-cart td { background: #FFF8D9; }
   .ws-col + .ws-col { border-left: 1.3px solid #000 !important; }
   .ws-q-meta { border-bottom: 1.2px solid #000 !important; }
   .ws-pfoot { border-top: 1px solid #000 !important; }
+  .ws-gap-handle { display: none !important; }
 }
