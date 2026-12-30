@@ -741,6 +741,7 @@
 
     // Subtle page summary badge at top of preview stage
     const info = document.createElement('div');
+    info.className = 'ws-preview-info';
     info.style.cssText = 'text-align:center;font-family:"Pretendard",sans-serif;font-size:12.5px;font-weight:700;color:#5A554A;margin-bottom:12px;';
     info.textContent = `A4 (210 × 296mm) 자동 쪽 나눔 완료 — 문제지 ${qPageCnt}쪽 · 정답·해설지 ${aPageCnt}쪽 (총 ${items.length}문항) · 문제 아래 점선을 잡아 끌어 개별 간격을 조절할 수 있습니다`;
     wrap.prepend(info);
@@ -803,14 +804,24 @@
       toast('먼저 문항을 담아 주세요.');
       return;
     }
-    const ansPages = document.querySelectorAll('.ws-ans-page');
+    const qPages = [...document.querySelectorAll('.ws-q-page')];
+    const ansPages = [...document.querySelectorAll('.ws-ans-page')];
     ansPages.forEach((p) => {
       p.style.display = includeAnswer ? 'flex' : 'none';
+    });
+    const visiblePages = includeAnswer ? [...qPages, ...ansPages] : qPages;
+    visiblePages.forEach((p, idx) => {
+      p.style.pageBreakAfter = idx === visiblePages.length - 1 ? 'auto' : 'always';
+      p.style.breakAfter = idx === visiblePages.length - 1 ? 'auto' : 'page';
     });
     window.print();
     setTimeout(() => {
       ansPages.forEach((p) => {
         p.style.display = '';
+      });
+      [...qPages, ...ansPages].forEach((p) => {
+        p.style.pageBreakAfter = '';
+        p.style.breakAfter = '';
       });
     }, 500);
   }
